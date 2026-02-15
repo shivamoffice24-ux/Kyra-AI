@@ -1,0 +1,9 @@
+{
+  "name": "kyra Ai Agent Workspace",
+  "description": "A high-performance multimodal AI assistant capable of text conversation, image generation, video creation, and real-time voice interaction.",
+  "requestFramePermissions": [
+    "camera",
+    "microphone",
+    "geolocation"
+  ]
+}
