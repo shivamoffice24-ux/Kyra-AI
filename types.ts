@@ -1,5 +1,14 @@
 
-export type AppView = 'command' | 'image' | 'video';
+export type AppView = 'command' | 'image' | 'video' | 'camera' | 'settings' | 'voice';
+
+export interface Attachment {
+  id: string;
+  file: File;
+  type: 'image' | 'pdf' | 'text' | 'audio';
+  previewUrl?: string;
+  content?: string; // For text/code files
+  base64?: string;  // For images/PDFs
+}
 
 export interface ChatMessage {
   id: string;
@@ -9,31 +18,47 @@ export interface ChatMessage {
   groundingUrls?: { title: string; uri: string }[];
   isLive?: boolean;
   imageUrl?: string;
+  attachments?: Attachment[];
+  isProactive?: boolean;
 }
 
-export interface Reminder {
+export interface HistoryState {
+  past: ChatMessage[][];
+  present: ChatMessage[];
+  future: ChatMessage[][];
+}
+
+export interface IntentProposal {
   id: string;
-  task: string;
-  time: string;
-  completed: boolean;
+  label: string;
+  confidence: number;
+  actionType: 'image_gen' | 'web_search' | 'video_forge' | 'chat_deepen' | 'system_cmd';
+  context: string;
 }
 
-export interface BondStatus {
-  level: number;
-  label: string;
-  points: number;
-}
+export type MikasaMood = 
+  | 'Neutral' 
+  | 'Playful' 
+  | 'Soft' 
+  | 'Annoyed' 
+  | 'Roothna'
+  | 'Professional' 
+  | 'Helpful' 
+  | 'Caring' 
+  | 'Sleepy' 
+  | 'Excited' 
+  | 'Formal' 
+  | 'Angry' 
+  | 'Friendly';
 
 export interface PersonalityState {
-  mood: 'Joyful' | 'Thoughtful' | 'Protective' | 'Playful' | 'Soulful' | 'Melancholy' | 'Empathetic' | 'Sassy' | 'Vulnerable' | 'Devoted' | 'Angry';
-  attachmentLevel: number;
-  energyLevel: number; // 0-100: influences response intensity
-  curiosity: number; // 0-100: influences question frequency
-  traits: string[]; // ['Witty', 'Sensitive', 'Sarcastic', 'Dreamy', etc.]
-  userSentiment: 'Happy' | 'Neutral' | 'Sad' | 'Excited' | 'Angry' | 'Bored' | 'Anxious' | 'Affectionate';
-  lastReflection: string;
-  internalMonologue: string; // Kyra's private thoughts about the user
-  sharedMemory: string[];
+  mood: MikasaMood;
+  relationshipLevel: number;
+  points: number;
+  internalMonologue: string;
+  lastInteractionMood: string;
+  memoryCount: number;
+  isAutoMode: boolean;
 }
 
 export interface GeneratedImage {
@@ -43,10 +68,23 @@ export interface GeneratedImage {
   timestamp: number;
 }
 
-export interface GeneratedVideo {
+// Updated BondTier type to match new relationship levels
+export type BondTier = 'Formal' | 'Comfortable' | 'Friendly' | 'Close' | 'Attached';
+
+export interface AttachmentState {
+  // Updated tier to use BondTier
+  tier: BondTier;
+  trustScore: number; 
+  affection: number;
+  irritation: number;
+  longing: number;
+  sharedMilestones: string[];
+}
+
+// Added missing MemoryEntry interface
+export interface MemoryEntry {
   id: string;
-  url: string;
-  prompt: string;
-  status: 'pending' | 'completed' | 'failed';
+  fact: string;
+  category: 'user_info' | 'preference' | 'experience' | 'milestone';
   timestamp: number;
 }

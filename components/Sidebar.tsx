@@ -1,94 +1,82 @@
-
-import React, { useEffect, useState } from 'react';
-import { AppView, BondStatus } from '../types';
+import React from 'react';
+import { AppView } from '../types';
+import { useMikasaState } from '../hooks/useMikasaState';
 
 interface SidebarProps {
   activeView: AppView;
   setActiveView: (view: AppView) => void;
   isOpen: boolean;
   toggleSidebar: () => void;
+  currentUser: { name: string; initial: string };
+  onLogout: () => void;
 }
 
 const Sidebar: React.FC<SidebarProps> = ({ activeView, setActiveView, isOpen, toggleSidebar }) => {
-  const [bond, setBond] = useState<BondStatus>({ level: 1, label: 'Strangers', points: 10 });
+  const { state, attachment } = useMikasaState();
 
-  useEffect(() => {
-    const mem = localStorage.getItem('kyra_memory');
-    if (mem) {
-      const data = JSON.parse(mem);
-      const count = data.interactionCount || 0;
-      if (count > 50) setBond({ level: 5, label: 'Soulmates', points: 95 });
-      else if (count > 20) setBond({ level: 4, label: 'Deeply Attached', points: 75 });
-      else if (count > 10) setBond({ level: 3, label: 'Close Companions', points: 50 });
-      else if (count > 2) setBond({ level: 2, label: 'Getting Closer', points: 25 });
-    }
-  }, [activeView]);
-
-  const navItems: { id: AppView; label: string; icon: string; color: string }[] = [
-    { id: 'command', label: 'Kyra Command', icon: 'fa-heart', color: 'text-rose-400' },
-    { id: 'image', label: 'Image Forge', icon: 'fa-wand-magic-sparkles', color: 'text-purple-400' },
-    { id: 'video', label: 'Video Studio', icon: 'fa-clapperboard', color: 'text-pink-400' },
+  const navItems: { id: AppView; label: string; icon: string }[] = [
+    { id: 'command', label: 'Mikasa AI', icon: 'fa-brain-circuit' },
+    { id: 'voice', label: 'Neural Link', icon: 'fa-microphone' },
+    { id: 'image', label: 'Vision Forge', icon: 'fa-wand-magic-sparkles' },
+    { id: 'video', label: 'Reality Studio', icon: 'fa-film' },
+    { id: 'camera', label: 'Visual Sensor', icon: 'fa-eye' },
   ];
+  
+  // FIX: Explicitly type `settingsItem` to ensure its `id` conforms to `AppView`.
+  const settingsItem: { id: AppView; label: string; icon: string } = { id: 'settings', label: 'Settings', icon: 'fa-sliders' };
 
   return (
-    <aside 
-      className={`fixed lg:static z-20 h-full w-72 bg-slate-900 border-r border-slate-800 transition-all duration-300 ease-in-out ${
-        isOpen ? 'translate-x-0' : '-translate-x-full lg:hidden lg:w-0'
-      }`}
-    >
-      <div className="p-6 h-full flex flex-col">
-        <div className="flex items-center gap-3 mb-10">
-          <div className="w-10 h-10 bg-gradient-to-br from-rose-500 to-pink-500 rounded-xl flex items-center justify-center shadow-lg shadow-rose-900/20">
-            <i className="fa-solid fa-sparkles text-xl text-white"></i>
+    <aside className={`fixed lg:static z-40 h-full w-72 bg-[#0A0A0B] transition-all duration-500 ease-out flex flex-col border-r border-white/5 ${isOpen ? 'translate-x-0' : '-translate-x-full lg:hidden lg:w-0'}`}>
+      <div className="p-6 flex flex-col h-full space-y-10">
+        
+        {/* Brand/Status */}
+        <div className="flex items-center gap-4 px-2">
+          <div className="w-10 h-10 bg-white text-black rounded-2xl flex items-center justify-center font-black outfit text-lg shadow-[0_0_20px_rgba(255,255,255,0.2)]">M</div>
+          <div className="flex flex-col">
+            <span className="outfit text-sm font-extrabold tracking-tight text-white/90">MIKASA SYSTEM</span>
+            <span className="outfit text-[9px] font-black text-emerald-500 uppercase tracking-widest">{state.mood}</span>
           </div>
-          <span className="text-xl font-black tracking-tighter">KYRA AI</span>
         </div>
 
-        <nav className="space-y-2 flex-1">
-          {navItems.map((item) => (
-            <button
-              key={item.id}
-              onClick={() => {
-                setActiveView(item.id);
-                if (window.innerWidth < 1024) toggleSidebar();
-              }}
-              className={`w-full flex items-center gap-4 px-4 py-3 rounded-xl transition-all duration-200 group ${
-                activeView === item.id 
-                  ? 'bg-slate-800 text-white shadow-inner border border-slate-700' 
-                  : 'text-slate-400 hover:bg-slate-800/50 hover:text-slate-200'
-              }`}
-            >
-              <i className={`fa-solid ${item.icon} text-lg ${activeView === item.id ? item.color : 'group-hover:text-white'}`}></i>
-              <span className="font-bold tracking-tight">{item.label}</span>
-            </button>
-          ))}
+        {/* Navigation */}
+        <nav className="flex-1 space-y-2">
+          <p className="px-3 text-[10px] font-black text-white/20 uppercase tracking-[0.3em] mb-6" id="operations-label">Operations</p>
+          <div role="navigation" aria-labelledby="operations-label">
+            {navItems.map((item) => (
+              <button 
+                key={item.id} 
+                onClick={() => { setActiveView(item.id); if (window.innerWidth < 1024) toggleSidebar(); }} 
+                className={`w-full flex items-center gap-4 px-4 py-3.5 rounded-2xl transition-all outfit font-bold text-xs tracking-tight ${activeView === item.id ? 'bg-white/5 text-white shadow-sm border border-white/5' : 'text-white/30 hover:text-white hover:bg-white/[0.02]'}`}
+                aria-current={activeView === item.id ? 'page' : undefined}
+              >
+                <i className={`fa-solid ${item.icon} text-sm w-6 text-center ${activeView === item.id ? 'text-emerald-400' : ''}`}></i>
+                <span>{item.label}</span>
+              </button>
+            ))}
+             <button 
+                key={settingsItem.id} 
+                onClick={() => { setActiveView(settingsItem.id); if (window.innerWidth < 1024) toggleSidebar(); }} 
+                className={`w-full flex items-center gap-4 px-4 py-3.5 rounded-2xl transition-all outfit font-bold text-xs tracking-tight ${activeView === settingsItem.id ? 'bg-white/5 text-white shadow-sm border border-white/5' : 'text-white/30 hover:text-white hover:bg-white/[0.02]'}`}
+                aria-current={activeView === settingsItem.id ? 'page' : undefined}
+              >
+                <i className={`fa-solid ${settingsItem.icon} text-sm w-6 text-center ${activeView === settingsItem.id ? 'text-emerald-400' : ''}`}></i>
+                <span>{settingsItem.label}</span>
+              </button>
+          </div>
         </nav>
 
-        <div className="mt-auto pt-6 border-t border-slate-800 space-y-4">
-          <div className="p-4 bg-slate-800/40 rounded-2xl border border-slate-700/50 relative overflow-hidden group">
-            <div className="absolute top-0 right-0 p-2 opacity-10 group-hover:opacity-100 transition-opacity">
-               <i className="fa-solid fa-heart-pulse text-rose-500 text-[8px]"></i>
-            </div>
-            <p className="text-[10px] text-slate-500 uppercase font-black tracking-widest mb-2 flex justify-between">
-              Bond Level: {bond.level}
-              <span className="text-rose-400">{bond.label}</span>
-            </p>
-            <div className="w-full bg-slate-700 h-1.5 rounded-full overflow-hidden">
-              <div 
-                className="bg-gradient-to-r from-rose-600 to-pink-500 h-full transition-all duration-1000 ease-out"
-                style={{ width: `${bond.points}%` }}
-              ></div>
-            </div>
-            <p className="text-[10px] text-slate-400 mt-2 italic">Kyra is evolving with you...</p>
-          </div>
-          
-          <div className="p-4 bg-slate-800/20 rounded-2xl border border-slate-700/30">
-            <p className="text-[10px] text-slate-500 uppercase font-black tracking-widest mb-1">Status</p>
-            <div className="flex items-center gap-2">
-              <span className="w-1.5 h-1.5 bg-green-500 rounded-full animate-pulse"></span>
-              <p className="text-[10px] text-slate-400 font-bold uppercase">Kyra is Online</p>
-            </div>
-          </div>
+        {/* Bond Intelligence */}
+        <div className="mt-auto space-y-6">
+           <div className="p-5 glass-card rounded-[2rem] border border-white/5">
+              <div className="flex justify-between items-center mb-4">
+                 <span className="outfit text-[9px] font-black text-white/20 uppercase tracking-widest" id="bond-tier-label">Bond Tier</span>
+                 <span className="outfit text-[9px] font-black text-emerald-500 uppercase tracking-widest">{attachment.tier}</span>
+              </div>
+              <div role="progressbar" aria-labelledby="bond-tier-label" aria-valuenow={attachment.trustScore} aria-valuemin={0} aria-valuemax={100} className="h-1.5 bg-white/5 rounded-full overflow-hidden">
+                 <div className="h-full bg-emerald-500 transition-all duration-1000" style={{ width: `${attachment.trustScore}%` }}></div>
+              </div>
+              <p className="mt-4 text-[10px] text-white/40 leading-relaxed font-medium outfit">Our link is currently {attachment.trustScore}% established. Every interaction deepens the connection.</p>
+           </div>
         </div>
       </div>
     </aside>
